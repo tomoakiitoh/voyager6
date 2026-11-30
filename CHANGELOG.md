@@ -11,6 +11,19 @@ voyager6.net の更新記録。**フォークする人・過去の判断を辿�
 
 *(いまは Stable と同じ)*
 
+## 運用: Pages 公開のやり直し
+
+**2026-12-01。** サイトの中身は変えていない。
+
+- **公開が落ちたら 90 秒待って 1 回だけやり直す** — 11/24〜28 に衛星 TLE の日次更新が 4 回失敗した。
+  どれも組み立てまでは成功していて、最後の `deploy-pages` だけが落ちていた
+  (「github-pages という成果物が見つからない」3 回、「Deployment failed, try again later」1 回)。
+  失敗した日は公開側の衛星データが 1 日古いままになる。`deploy.yml` / `orbital-data.yml` /
+  `satellites-data.yml` の 3 本に同じやり直しを入れた。2 回目も落ちればジョブは失敗のまま
+- **Pages の 2 アクションを v5 に** — `upload-pages-artifact` v3→v5、`deploy-pages` v4→v5
+  (Node.js 20 非推奨の警告の対象だった)。v4 以降は dist のドットファイルを成果物に入れないが、
+  dist にドットファイルは出していない。checkout / setup-* / cache の版上げは別の機会に
+
 ## 太陽系3D に立体視 — Stable
 
 **2026-10-03 公開。**

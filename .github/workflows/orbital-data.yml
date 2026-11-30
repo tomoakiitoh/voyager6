@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -75,8 +75,20 @@ jobs:
       - name: 深層星表のタイルを生成
         run: python3 tools/build_stars.py
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      # Pages への公開は GitHub 側の都合でときどき落ちる (2026-11-24〜28 に 4 回:
+      # 「github-pages という成果物が見つからない」「Deployment failed, try again later」)。
+      # 組み立てまでは成功しているので、1 回目が落ちたら 90 秒待ってもう一度だけ出す。
+      # 2 回目も落ちたらジョブは失敗のまま (通知メールが届く)。
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - name: 公開に失敗したら 90 秒待つ
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 90
+      - id: deployment_retry
+        name: 公開をやり直す (1 回だけ)
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5
